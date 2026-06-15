@@ -1,18 +1,56 @@
+# SpotGamma Frontend Take-Home
 
-# Assignment: Build a Live-Calculating Matrix UI
+A live-calculating 10×10 spreadsheet grid built with React 18 + TypeScript + Vite.
 
-Candidates must build a web-based, editable grid (like a mini Google Sheet) that handles real-time formulas and circular dependencies.
-The Specific Requirements The Grid:
- * It should be exposed as a GitHub repository named `spotgamma-frontend-takehome`
- * Render a 10x10 grid using CSS Grid.
- * The columns should be labeled `A-J` and rows `1-10`.
- * The Formulas:
-   * Each cell must accept raw text.
-   * If a cell starts with an `=`, it must evaluate simple mathematical formulas (e.g., `=A1 + B2`) or ranges (e.g., `=SUM(A1:A5)`)
-   * Circular Dependencies: Implement a cycle-detection graph. If a user types `=B1` in `A1`, and then types `=A1` in `B1`, the app must safely block the update and display an error without crashing the DOM.
- * Performance: Changing the value of a top-level cell (e.g., A1) must dynamically and instantly update the calculated display values of all dependent cells (B1, C1, etc.) without lagging.
- * Shipping: Your app should ship using the gh-pages plugin.  That is, it should be exposed and able to be used at `https://${your_github_name}.github.io/spotgamma-frontend-takehome/`
+## Features
 
-You are free to use any LLM tools you like to tackle this assignment.  When finished, create a *private* GitHub repository with your solution.  Add the [sp0tgamma](https://github.com/sp0tgamma) GitHub user as a collaborator to your repository and email us a link to your repository at `eng+frontend_candidate@spotgamma.com` and to your gh-pages URL.
+- **10×10 CSS Grid** with column headers A–J and row headers 1–10
+- **Formula evaluation** — any cell starting with `=` is evaluated as a formula
+  - Arithmetic: `=A1 + B2 * 3`, `=(A1 + B1) / 2`
+  - Cell references: `=A1`, `=J10`
+  - Range functions: `=SUM(A1:A5)`, `=AVG(B1:B10)`, `=MIN(C1:C5)`, `=MAX(D1:D4)`
+  - Unary minus: `=-A1`
+- **Circular dependency detection** — typing `=B1` in A1 and `=A1` in B1 safely shows `#CYCLE!` without crashing
+- **Instant recalculation** — changing a cell propagates updates to all dependent cells via topological sort
+- **Error states** — `#ERROR` for invalid formulas / division by zero, `#CYCLE!` for circular refs
 
+## Usage
 
+Click any cell to start editing. Press **Enter** or **Tab** to commit, **Escape** to cancel.
+
+Empty cells are treated as `0` in numeric formulas.
+
+## Development
+
+```bash
+npm install
+npm run dev        # http://localhost:5173/spotgamma-frontend-takehome/
+npm run build      # production build → dist/
+npm run deploy     # build + push to gh-pages
+```
+
+## Deploy
+
+The app is deployed via `gh-pages` to:
+
+```
+https://<your-github-username>.github.io/spotgamma-frontend-takehome/
+```
+
+## Architecture
+
+```
+src/
+  components/
+    Grid.tsx           # 10x10 CSS Grid layout with headers
+    Cell.tsx           # Individual editable cell (memo'd)
+  engine/
+    cellId.ts          # A1 ↔ {col, row} helpers, range expansion
+    parseFormula.ts    # Recursive-descent parser → AST
+    evaluate.ts        # AST evaluator
+    graph.ts           # Cycle detection (DFS) + topological sort
+  hooks/
+    useSpreadsheet.ts  # useReducer state — commit, recalc, cycle guard
+  types/
+    spreadsheet.ts     # CellState, GridState, CellId types
+```

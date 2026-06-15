@@ -1,0 +1,230 @@
+/* =====================================================
+   Reset & base
+   ===================================================== */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --bg: #f5f6fa;
+  --surface: #ffffff;
+  --border: #d0d4e0;
+  --border-strong: #b0b6c8;
+  --header-bg: #1e2235;
+  --header-col-bg: #252a42;
+  --header-text: #c8cde0;
+  --accent: #4f80f7;
+  --accent-light: #e8eefe;
+  --cell-hover: #f0f2fc;
+  --cell-editing-bg: #fffde8;
+  --cell-editing-border: #f7b731;
+  --error-bg: #fff0f0;
+  --error-text: #d62e2e;
+  --error-border: #f5a0a0;
+  --cycle-bg: #fff7e6;
+  --cycle-text: #b85c00;
+  --cycle-border: #fac06a;
+  --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --mono: 'Cascadia Code', 'Fira Mono', 'Consolas', monospace;
+  --cell-h: 34px;
+  --header-w: 42px;
+  --col-w: 110px;
+  --radius: 6px;
+}
+
+html, body {
+  height: 100%;
+  background: var(--bg);
+  font-family: var(--font);
+  font-size: 14px;
+  color: #1a1f35;
+}
+
+/* =====================================================
+   App shell
+   ===================================================== */
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 32px 16px 40px;
+  gap: 20px;
+}
+
+.app-header {
+  text-align: center;
+}
+
+.app-title {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+  color: var(--header-bg);
+}
+
+.app-subtitle {
+  margin-top: 6px;
+  font-size: 13px;
+  color: #5a6285;
+}
+
+.app-subtitle code {
+  font-family: var(--mono);
+  background: #edeffe;
+  color: var(--accent);
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+.app-main {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.app-footer {
+  font-size: 12px;
+  color: #888;
+}
+
+/* =====================================================
+   Grid
+   ===================================================== */
+.grid-wrapper {
+  display: grid;
+  /* 1 row-header col + 10 data cols */
+  grid-template-columns: var(--header-w) repeat(10, var(--col-w));
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow:
+    0 2px 8px rgba(0,0,0,.08),
+    0 0 0 1px var(--border-strong);
+  background: var(--surface);
+  user-select: none;
+}
+
+/* corner */
+.grid-corner {
+  background: var(--header-bg);
+  border-right: 1px solid rgba(255,255,255,.08);
+  border-bottom: 1px solid rgba(255,255,255,.08);
+}
+
+/* shared header */
+.grid-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--header-text);
+  letter-spacing: .5px;
+}
+
+.grid-header--col {
+  background: var(--header-col-bg);
+  height: var(--cell-h);
+  border-right: 1px solid rgba(255,255,255,.06);
+  border-bottom: 1px solid rgba(255,255,255,.08);
+}
+
+.grid-header--row {
+  background: var(--header-bg);
+  height: var(--cell-h);
+  border-right: 1px solid rgba(255,255,255,.08);
+  border-bottom: 1px solid var(--border);
+}
+
+/* =====================================================
+   Cell
+   ===================================================== */
+.cell {
+  position: relative;
+  height: var(--cell-h);
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  cursor: default;
+  background: var(--surface);
+  transition: background 0.08s;
+}
+
+.cell:hover {
+  background: var(--cell-hover);
+}
+
+.cell__display {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0 8px;
+  line-height: var(--cell-h);
+  font-family: var(--mono);
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cell__input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0 8px;
+  border: 2px solid var(--cell-editing-border);
+  border-radius: 0;
+  background: var(--cell-editing-bg);
+  font-family: var(--mono);
+  font-size: 13px;
+  outline: none;
+  z-index: 2;
+  box-shadow: 0 0 0 3px rgba(247,183,49,.2);
+}
+
+/* error states */
+.cell--error {
+  background: var(--error-bg) !important;
+  border-color: var(--error-border) !important;
+}
+
+.cell--error .cell__display {
+  color: var(--error-text);
+  font-weight: 600;
+}
+
+.cell--cycle {
+  background: var(--cycle-bg) !important;
+  border-color: var(--cycle-border) !important;
+}
+
+.cell--cycle .cell__display {
+  color: var(--cycle-text);
+  font-weight: 600;
+}
+
+/* =====================================================
+   Footer legend
+   ===================================================== */
+.legend {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  font-family: var(--mono);
+}
+
+.legend--error {
+  background: var(--error-bg);
+  color: var(--error-text);
+  border: 1px solid var(--error-border);
+}
+
+.legend--cycle {
+  background: var(--cycle-bg);
+  color: var(--cycle-text);
+  border: 1px solid var(--cycle-border);
+}
